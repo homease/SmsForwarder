@@ -69,80 +69,80 @@ object Log {
     }
 
     fun v(tag: String, message: String) {
-        AndroidLog.v(tag, message)
+        if (App.isDebug) AndroidLog.v(tag, message)
         logToFile("V", tag, message)
     }
 
     fun v(tag: String, message: String, throwable: Throwable) {
         val logMessage = "${message}\n${getStackTraceString(throwable)}"
-        AndroidLog.v(tag, logMessage)
+        if (App.isDebug) AndroidLog.v(tag, logMessage)
         logToFile("V", tag, logMessage)
     }
 
     fun d(tag: String, message: String) {
-        AndroidLog.d(tag, message)
+        if (App.isDebug) AndroidLog.d(tag, message)
         logToFile("D", tag, message)
     }
 
     fun d(tag: String, message: String, throwable: Throwable) {
         val logMessage = "${message}\n${getStackTraceString(throwable)}"
-        AndroidLog.d(tag, logMessage)
+        if (App.isDebug) AndroidLog.d(tag, logMessage)
         logToFile("D", tag, logMessage)
     }
 
     fun i(tag: String, message: String) {
-        AndroidLog.d(tag, message)
+        if (App.isDebug) AndroidLog.d(tag, message)
         logToFile("I", tag, message)
     }
 
     fun i(tag: String, message: String, throwable: Throwable) {
         val logMessage = "${message}\n${getStackTraceString(throwable)}"
-        AndroidLog.d(tag, logMessage)
+        if (App.isDebug) AndroidLog.d(tag, logMessage)
         logToFile("I", tag, logMessage)
     }
 
     fun w(tag: String, message: String) {
-        AndroidLog.w(tag, message)
+        if (App.isDebug) AndroidLog.w(tag, message)
         logToFile("W", tag, message)
     }
 
     fun w(tag: String, throwable: Throwable) {
         val logMessage = getStackTraceString(throwable)
-        AndroidLog.w(tag, logMessage)
+        if (App.isDebug) AndroidLog.w(tag, logMessage)
         logToFile("W", tag, logMessage)
     }
 
     fun w(tag: String, message: String, throwable: Throwable) {
         val logMessage = "${message}\n${getStackTraceString(throwable)}"
-        AndroidLog.w(tag, logMessage)
+        if (App.isDebug) AndroidLog.w(tag, logMessage)
         logToFile("W", tag, logMessage)
     }
 
     fun e(tag: String, message: String) {
-        AndroidLog.e(tag, message)
+        if (App.isDebug) AndroidLog.e(tag, message)
         logToFile("E", tag, message)
     }
 
     fun e(tag: String, message: String, throwable: Throwable) {
         val logMessage = "${message}\n${getStackTraceString(throwable)}"
-        AndroidLog.e(tag, logMessage)
+        if (App.isDebug) AndroidLog.e(tag, logMessage)
         logToFile("E", tag, logMessage)
     }
 
     fun wtf(tag: String, message: String) {
-        AndroidLog.wtf(tag, message)
+        if (App.isDebug) AndroidLog.wtf(tag, message)
         logToFile("WTF", tag, message)
     }
 
     fun wtf(tag: String, throwable: Throwable) {
         val logMessage = getStackTraceString(throwable)
-        AndroidLog.wtf(tag, logMessage)
+        if (App.isDebug) AndroidLog.wtf(tag, logMessage)
         logToFile("WTF", tag, logMessage)
     }
 
     fun wtf(tag: String, message: String, throwable: Throwable) {
         val logMessage = "${message}\n${getStackTraceString(throwable)}"
-        AndroidLog.wtf(tag, logMessage)
+        if (App.isDebug) AndroidLog.wtf(tag, logMessage)
         logToFile("WTF", tag, logMessage)
     }
 
@@ -155,7 +155,7 @@ object Log {
     }
 
     fun println(priority: Int, tag: String, message: String) {
-        AndroidLog.println(priority, tag, message)
+        if (App.isDebug) AndroidLog.println(priority, tag, message)
         logToFile("P", tag, message)
     }
 }

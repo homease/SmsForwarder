@@ -7,7 +7,6 @@ import cn.ppps.forwarder.entity.MsgInfo
 import cn.ppps.forwarder.entity.result.BarkResult
 import cn.ppps.forwarder.entity.setting.BarkSetting
 import cn.ppps.forwarder.utils.Log
-import cn.ppps.forwarder.utils.RandomUtils
 import cn.ppps.forwarder.utils.SendUtils
 import cn.ppps.forwarder.utils.SettingUtils
 import cn.ppps.forwarder.utils.interceptor.BasicAuthInterceptor
@@ -17,6 +16,7 @@ import com.xuexiang.xhttp2.XHttp
 import com.xuexiang.xhttp2.callback.SimpleCallBack
 import com.xuexiang.xhttp2.exception.ApiException
 import java.net.URLEncoder
+import java.security.SecureRandom
 import javax.crypto.Cipher
 import javax.crypto.spec.GCMParameterSpec
 import javax.crypto.spec.IvParameterSpec
@@ -27,6 +27,11 @@ class BarkUtils {
     companion object {
 
         private val TAG: String = BarkUtils::class.java.simpleName
+        private const val IV_CHARS = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
+        private val secureRandom = SecureRandom()
+
+        private fun generateSecureIv(length: Int): String =
+            buildString(length) { repeat(length) { append(IV_CHARS[secureRandom.nextInt(IV_CHARS.length)]) } }
 
         fun sendMsg(
             setting: BarkSetting,
@@ -103,7 +108,7 @@ class BarkUtils {
                 if (setting.iv.isNullOrBlank()) {
                     // 留空则随机产生，GCM用12位，其他用16位
                     val ivLength = if (setting.transformation.contains("GCM")) 12 else 16
-                    setting.iv = RandomUtils.getRandomNumbersAndLetters(ivLength).toString()
+                    setting.iv = generateSecureIv(ivLength)
                     request.params("iv", URLEncoder.encode(setting.iv, "UTF-8"))
                 }
                 val ciphertext = encrypt(requestMsg, transformation, setting.key, setting.iv)
@@ -116,7 +121,7 @@ class BarkUtils {
                 request.headers("Content-Type", "application/x-www-form-urlencoded")
             }
 
-            request.ignoreHttpsCert() //忽略https证书
+            request
                 .keepJson(true)
                 .retryCount(SettingUtils.requestRetryTimes) //超时重试的次数
                 .retryDelay(SettingUtils.requestDelayTime * 1000) //超时重试的延迟时间
