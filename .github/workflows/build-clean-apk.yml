@@ -1,0 +1,60 @@
+name: Build Clean APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 11
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'zulu'
+          java-version: '11'
+          cache: 'gradle'
+
+      - name: Restore personal keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          test -n "$KEYSTORE_BASE64"
+          mkdir -p keystore
+          printf '%s' "$KEYSTORE_BASE64" | tr -d '\n\r ' | base64 -d > keystore/release.jks
+          cat > keystore/keystore.properties <<EOF
+          storeFile=${{ github.workspace }}/keystore/release.jks
+          storePassword=$KEYSTORE_PASSWORD
+          keyAlias=$KEY_ALIAS
+          keyPassword=$KEY_PASSWORD
+          EOF
+
+      - name: Verify zero Umeng dependencies
+        run: |
+          set -euo pipefail
+          chmod +x gradlew
+          ./gradlew :app:dependencies --configuration releaseRuntimeClasspath > /tmp/deps.txt
+          if grep -iE 'umeng|uyumao' /tmp/deps.txt; then
+            echo "ERROR: Umeng dependency detected!"
+            exit 1
+          fi
+          echo "OK: Zero Umeng dependencies in releaseRuntimeClasspath."
+
+      - name: Build release APK
+        run: ./gradlew assembleRelease
+
+      - name: Upload APKs (arm64-v8a & universal)
+        uses: actions/upload-artifact@v4
+        with:
+          name: SmsForwarder-Clean-APKs
+          path: |
+            app/build/outputs/apk/release/SmsF_*_arm64-v8a_release.apk
+            app/build/outputs/apk/release/SmsF_*_universal_release.apk
+          retention-days: 30
